@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart — BRUV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+    body { background: #050505; color: white; overflow-x: hidden; min-height: 100vh; }
+
+    .overlay-card {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .gradient-text {
+      background: linear-gradient(to right, #fff, #555);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-primary {
+      background: white; color: black; padding: 16px 36px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px;
+      transition: all .3s; border: none; cursor: pointer; display: inline-block;
+      text-align: center; text-decoration: none;
+    }
+    .btn-primary:hover { transform: scale(1.03); box-shadow: 0 0 30px rgba(255,255,255,0.15); }
+
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,0.2); color: white; padding: 16px 36px;
+      border-radius: 999px; font-size: 14px; cursor: pointer;
+      transition: all .3s; background: transparent; display: inline-block;
+      text-align: center; text-decoration: none;
+    }
+    .btn-outline:hover { background: white; color: black; }
+
+    /* Cart item card */
+    .cart-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      transition: all .3s ease;
+      animation: slideIn .4s ease forwards;
+    }
+    .cart-item:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0); max-height: 200px; margin-bottom: 12px; padding: 20px; }
+      to { opacity: 0; transform: translateX(30px); max-height: 0; margin-bottom: 0; padding: 0; }
+    }
+
+    .removing {
+      animation: slideOut .35s ease forwards;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .qty-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%; border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: white; font-size: 16px;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: white; color: black; border-color: white; }
+
+    .remove-btn {
+      background: transparent; border: 1px solid rgba(255,255,255,0.1);
+      color: #666; border-radius: 10px; padding: 8px 14px;
+      font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; transition: all .2s;
+    }
+    .remove-btn:hover { background: rgba(255,60,60,0.1); border-color: rgba(255,60,60,0.4); color: #ff6b6b; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 80px 20px; }
+
+    /* Checkout modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px); z-index: 999;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: #0f0f0f; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px; padding: 40px; max-width: 480px; width: 90%;
+      transform: translateY(30px); transition: transform .35s ease;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+
+    .form-input {
+      width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 12px 16px; color: white; font-size: 14px;
+      outline: none; transition: border-color .2s;
+    }
+    .form-input::placeholder { color: #555; }
+    .form-input:focus { border-color: rgba(255,255,255,0.35); }
+
+    /* Summary card sticky */
+    .summary-sticky { position: sticky; top: 100px; }
+
+    /* Success state */
+    @keyframes successPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-icon { animation: successPop .5s ease forwards; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease forwards; }
+
+    /* Marquee */
+    .marquee-track { display: flex; gap: 60px; animation: marquee 18s linear infinite; width: max-content; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .promo-badge {
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px 16px;
+      font-size: 12px; color: #aaa;
+      display: flex; align-items: center; gap-8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-black/60 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="index.html" class="bebas text-2xl tracking-[7px] text-white" style="text-decoration:none">BRUV</a>
+      <nav class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[3px] text-gray-400">
+        <a href="index.html" class="hover:text-white transition">Home</a>
+        <a href="collection.html" class="hover:text-white transition">Collection</a>
+        <a href="index.html#featured" class="hover:text-white transition">Featured</a>
+        <a href="index.html#about" class="hover:text-white transition">About</a>
+      </nav>
+      <a href="cart.html" class="border border-white/20 px-5 py-2 rounded-full text-sm bg-white text-black font-semibold">
+        Cart (<span id="cartCount">0</span>)
+      </a>
+    </div>
+  </header>
+
+  <!-- MARQUEE -->
+  <div class="pt-[73px] py-3 border-b border-white/5 bg-[#08080a] overflow-hidden">
+    <div class="marquee-track text-xs uppercase tracking-[5px] text-gray-700">
+      <span>Free Shipping Above Rp 500K</span><span>·</span>
+      <span>Limited Stock</span><span>·</span>
+      <span>Authentic BRUV</span><span>·</span>
+      <span>2026 Collection</span><span>·</span>
+      <span>Free Shipping Above Rp 500K</span><span>·</span>
+      <span>Limited Stock</span><span>·</span>
+      <span>Authentic BRUV</span><span>·</span>
+      <span>2026 Collection</span><span>·</span>
+    </div>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <section class="py-16 px-6 border-b border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <p class="uppercase tracking-[7px] text-gray-600 text-xs mb-3">Your Selection</p>
+      <h1 class="bebas text-7xl md:text-8xl gradient-text leading-none" id="cartTitle">Shopping Cart</h1>
+    </div>
+  </section>
+
+  <!-- MAIN CART CONTENT -->
+  <section class="py-14 px-6">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- EMPTY STATE -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="text-6xl mb-6 opacity-20">☐</div>
+        <h2 class="bebas text-5xl mb-4 text-gray-600">Your Cart is Empty</h2>
+        <p class="text-gray-600 text-sm mb-10 max-w-sm mx-auto">Belum ada yang masuk ke cart. Explore koleksi BRUV dan temukan favoritmu.</p>
+        <a href="collection.html" class="btn-primary inline-block">Shop Now</a>
+      </div>
+
+      <!-- CART GRID (items + summary) -->
+      <div id="cartGrid" class="grid lg:grid-cols-3 gap-10 items-start">
+
+        <!-- LEFT: Cart Items -->
+        <div class="lg:col-span-2">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-sm uppercase tracking-[3px] text-gray-500">
+              <span id="itemCountLabel">0 Items</span>
+            </h2>
+            <button onclick="clearCart()" class="text-xs uppercase tracking-[2px] text-gray-600 hover:text-red-400 transition border border-white/10 hover:border-red-400/30 px-4 py-2 rounded-full">
+              Clear All
+            </button>
+          </div>
+
+          <!-- Items container -->
+          <div id="cartItemsContainer" class="flex flex-col gap-3">
+            <!-- Items injected by JS -->
+          </div>
+        </div>
+
+        <!-- RIGHT: Order Summary -->
+        <div class="summary-sticky">
+          <div class="overlay-card rounded-[24px] p-8">
+            <h3 class="bebas text-3xl mb-6">Order Summary</h3>
+
+            <div class="space-y-4 mb-6 text-sm" id="summaryLines">
+              <!-- filled by JS -->
+            </div>
+
+            <div class="border-t border-white/8 pt-4 mb-6">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-400 text-sm">Shipping</span>
+                <span id="shippingLabel" class="text-sm text-green-400">Free</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end mb-8">
+              <span class="text-gray-400 text-sm uppercase tracking-[2px]">Total</span>
+              <div class="text-right">
+                <div class="bebas text-4xl" id="totalDisplay">Rp 0</div>
+              </div>
+            </div>
+
+            <!-- Promo code -->
+            <div class="flex gap-2 mb-6">
+              <input type="text" placeholder="Promo code" id="promoInput" class="form-input flex-1" style="padding:10px 14px">
+              <button onclick="applyPromo()" class="bg-white/10 hover:bg-white hover:text-black text-white border border-white/10 rounded-xl px-4 text-xs font-semibold transition-all uppercase tracking-wide">Apply</button>
+            </div>
+            <div id="promoMsg" class="text-xs mb-4 hidden"></div>
+
+            <div class="flex flex-col gap-3">
+              <button onclick="openCheckout()" class="btn-primary w-full" style="width:100%">
+                Checkout →
+              </button>
+              <a href="collection.html" class="btn-outline w-full" style="width:100%;text-align:center">
+                Continue Shopping
+              </a>
+            </div>
+
+            <!-- Trust badges -->
+            <div class="mt-6 pt-6 border-t border-white/5 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <div class="text-lg mb-1">🔒</div>
+                <p class="text-gray-600 text-xs">Secure Pay</p>
+              </div>
+              <div>
+                <div class="text-lg mb-1">↩</div>
+                <p class="text-gray-600 text-xs">Easy Return</p>
+              </div>
+              <div>
+                <div class="text-lg mb-1">🚚</div>
+                <p class="text-gray-600 text-xs">Fast Ship</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMMENDED SECTION -->
+  <section id="recommendedSection" class="py-16 px-6 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <p class="uppercase tracking-[6px] text-gray-600 text-xs mb-3">Don't Miss Out</p>
+      <h2 class="bebas text-5xl mb-10">You Might Also Like</h2>
+      <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-5" id="recGrid"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-14 px-6 border-t border-white/5 bg-black">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-10 items-start">
+      <div>
+        <h2 class="bebas text-4xl tracking-[5px] mb-3">BRUV</h2>
+        <p class="text-gray-600 text-sm">Modern Fashion Experience © 2026</p>
+      </div>
+      <div class="flex flex-col gap-3 text-sm text-gray-500">
+        <a href="collection.html" class="hover:text-white transition">Collection</a>
+        <a href="cart.html" class="hover:text-white transition">Cart</a>
+        <a href="index.html#about" class="hover:text-white transition">About</a>
+      </div>
+      <div class="flex gap-6 text-xs uppercase tracking-[3px] text-gray-500 md:justify-end">
+        <a href="https://www.instagram.com/ebullllllllll/" class="hover:text-white transition">Instagram</a>
+        <a href="https://www.tiktok.com/@ebullllllllll?is_from_webapp=1&sender_device=pc" class="hover:text-white transition">TikTok</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="modal-overlay" onclick="handleModalClick(event)">
+    <div class="modal-box" id="modalBox">
+
+      <!-- Step 1: Form -->
+      <div id="step1">
+        <p class="uppercase tracking-[5px] text-gray-500 text-xs mb-2">Checkout</p>
+        <h2 class="bebas text-4xl mb-6">Shipping Info</h2>
+
+        <div class="flex flex-col gap-4 mb-6">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">First Name</label>
+              <input type="text" class="form-input" id="firstName" placeholder="Name">
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">Last Name</label>
+              <input type="text" class="form-input" id="lastName" placeholder="LastName">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">WhatsApp / Phone</label>
+            <input type="tel" class="form-input" id="phone" placeholder="+62 812 xxxx xxxx">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">Email</label>
+            <input type="email" class="form-input" id="email" placeholder="Bruv@gmail.com">
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">Full Address</label>
+            <textarea class="form-input" id="address" rows="2" placeholder="Jl. Contoh No. 1, Kota, Provinsi" style="resize:none"></textarea>
+          </div>
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-[2px] mb-1 block">Payment Method</label>
+            <div class="grid grid-cols-3 gap-2" id="paymentOptions">
+              <button class="pay-opt active" data-pay="Transfer Bank" onclick="selectPay(this)">Transfer Bank</button>
+              <button class="pay-opt" data-pay="COD" onclick="selectPay(this)">COD</button>
+              <button class="pay-opt" data-pay="QRIS" onclick="selectPay(this)">QRIS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order mini summary -->
+        <div class="border border-white/8 rounded-xl p-4 mb-6 text-sm" id="miniSummary"></div>
+
+        <div id="formError" class="text-red-400 text-xs mb-3 hidden"></div>
+
+        <div class="flex gap-3">
+          <button onclick="closeCheckout()" class="btn-outline flex-1" style="padding:14px">Cancel</button>
+          <button onclick="submitOrder()" class="btn-primary flex-1" style="padding:14px">Confirm Order</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Success -->
+      <div id="step2" class="hidden text-center">
+        <div class="success-icon text-6xl mb-6">✓</div>
+        <p class="uppercase tracking-[5px] text-gray-500 text-xs mb-2">Order Placed!</p>
+        <h2 class="bebas text-5xl mb-4">Thank You!</h2>
+        <p class="text-gray-400 text-sm mb-2" id="successMsg">Pesanan kamu sudah kami terima.</p>
+        <p class="text-gray-600 text-xs mb-8">Tim BRUV akan menghubungi kamu via WhatsApp untuk konfirmasi pembayaran.</p>
+        <div class="overlay-card rounded-xl p-4 mb-6 text-left text-sm" id="successSummary"></div>
+        <div class="flex gap-3">
+          <button onclick="closeAndReset()" class="btn-outline flex-1" style="padding:14px">Close</button>
+          <a href="collection.html" class="btn-primary flex-1" style="padding:14px">Shop More</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .pay-opt {
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+      padding: 10px 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all .2s; background: transparent; color: #888;
+      letter-spacing: .5px;
+    }
+    .pay-opt.active, .pay-opt:hover { background: white; color: black; border-color: white; }
+  </style>
+
+  <script>
+    // =====================
+    // DATA
+    // =====================
+    const ALL_PRODUCTS = [
+      { id: 1, name: '90s Plaid Reversible Hoodie', price: 599000, category: 'Hoodie', img: '90s.png', tag: 'Bestseller' },
+      { id: 2, name: 'Hoodie Skull/Spider Y2K', price: 559000, category: 'Hoodie', img: 'assets/img/Y2K.png', tag: 'New' },
+      { id: 3, name: 'Divine Ornament Zip Hoodie', price: 599000, category: 'Hoodie', img: 'Divine.png', tag: 'Bestseller' },
+      { id: 4, name: 'Emergency Signal Hoodie', price: 599000, category: 'Hoodie', img: 'emergency.png', tag: 'New' },
+      { id: 5, name: 'Chrome Liberty Hoodie', price: 899000, category: 'Hoodie', img: 'crome.png', tag: '' },
+      { id: 6, name: 'Orbit Relic Zip Hoodie', price: 999000, category: 'Hoodie', img: 'soldout.png', tag: 'Sold Out' },
+    ];
+
+    // =====================
+    // CART HELPERS
+    // =====================
+    function getCart() {
+      return JSON.parse(localStorage.getItem('bruv_cart') || '[]');
+    }
+    function saveCart(cart) {
+      localStorage.setItem('bruv_cart', JSON.stringify(cart));
+    }
+    function fmt(n) {
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+    function fmtShort(n) {
+      return 'Rp ' + (n / 1000).toFixed(0) + 'K';
+    }
+
+    // =====================
+    // RENDER
+    // =====================
+    function renderCart() {
+      const cart = getCart();
+      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+      const totalQty = cart.reduce((a, b) => a + b.qty, 0);
+
+      // Update count
+      document.getElementById('cartCount').textContent = totalQty;
+      document.getElementById('itemCountLabel').textContent = totalQty + ' Item' + (totalQty !== 1 ? 's' : '');
+
+      // Show/hide empty state
+      const isEmpty = cart.length === 0;
+      document.getElementById('emptyState').classList.toggle('hidden', !isEmpty);
+      document.getElementById('cartGrid').classList.toggle('hidden', isEmpty);
+
+      if (isEmpty) return;
+
+      // Render items
+      const container = document.getElementById('cartItemsContainer');
+      container.innerHTML = '';
+      cart.forEach((item, index) => {
+        const product = ALL_PRODUCTS.find(p => p.name === item.name || item.name.startsWith(p.name)) || {};
+        const imgSrc = product.img || 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?q=80&w=200&auto=format&fit=crop';
+
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+        el.id = 'cartItem_' + index;
+        el.style.animationDelay = (index * 0.07) + 's';
+        el.innerHTML = `
+          <div style="flex-shrink:0;width:90px;height:90px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.07)">
+            <img src="${imgSrc}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f15732ce?q=80&w=200&auto=format&fit=crop'">
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+              <div>
+                <h3 style="font-size:14px;font-weight:600;line-height:1.3;margin-bottom:3px">${item.name}</h3>
+                <p style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1px">${item.category || 'Hoodie'}</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;white-space:nowrap;color:white">${fmt(item.price * item.qty)}</span>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <button class="qty-btn" onclick="changeQty(${index}, -1)">−</button>
+                <span style="font-size:15px;font-weight:600;min-width:20px;text-align:center">${item.qty}</span>
+                <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                <span style="font-size:11px;color:#555;margin-left:4px">(${fmtShort(item.price)} each)</span>
+              </div>
+              <button class="remove-btn" onclick="removeItem(${index})">✕ Remove</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+
+      // Summary lines
+      const summaryEl = document.getElementById('summaryLines');
+      summaryEl.innerHTML = cart.map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
+          <div>
+            <span style="color:#ccc">${item.name.length > 22 ? item.name.substring(0,22)+'…' : item.name}</span>
+            <span style="color:#555;font-size:11px;margin-left:6px">×${item.qty}</span>
+          </div>
+          <span style="color:#aaa">${fmt(item.price * item.qty)}</span>
+        </div>
+      `).join('');
+
+      // Shipping
+      const shipping = total >= 500000 ? 'Free' : fmtShort(25000);
+      document.getElementById('shippingLabel').textContent = shipping;
+      document.getElementById('shippingLabel').style.color = total >= 500000 ? '#4ade80' : '#fff';
+
+      // Total
+      const shippingCost = total >= 500000 ? 0 : 25000;
+      document.getElementById('totalDisplay').textContent = fmt(total + shippingCost - discount);
+
+      renderRecommended();
+    }
+
+    // =====================
+    // QTY & REMOVE
+    // =====================
+    function changeQty(index, delta) {
+      const cart = getCart();
+      cart[index].qty = Math.max(1, cart[index].qty + delta);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(index) {
+      const el = document.getElementById('cartItem_' + index);
+      if (el) {
+        el.classList.add('removing');
+        setTimeout(() => {
+          const cart = getCart();
+          cart.splice(index, 1);
+          saveCart(cart);
+          renderCart();
+        }, 340);
+      }
+    }
+
+    function clearCart() {
+      if (getCart().length === 0) return;
+      if (!confirm('Hapus semua item dari cart?')) return;
+      saveCart([]);
+      renderCart();
+    }
+
+    // =====================
+    // PROMO
+    // =====================
+    let discount = 0;
+    const PROMOS = { 'BRUV10': 0.10, 'STREETWEAR': 0.15 };
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msgEl = document.getElementById('promoMsg');
+      msgEl.classList.remove('hidden');
+      if (PROMOS[code]) {
+        const cart = getCart();
+        const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
+        discount = Math.round(subtotal * PROMOS[code]);
+        msgEl.textContent = `✓ Code applied! You save ${fmtShort(discount)}`;
+        msgEl.style.color = '#4ade80';
+        renderCart();
+      } else {
+        discount = 0;
+        msgEl.textContent = '✕ Invalid promo code';
+        msgEl.style.color = '#f87171';
+      }
+    }
+
+    // =====================
+    // RECOMMENDED
+    // =====================
+    function renderRecommended() {
+      const cart = getCart();
+      const cartNames = cart.map(i => i.name);
+      const recs = ALL_PRODUCTS.filter(p => !cartNames.some(n => n.startsWith(p.name))).slice(0, 4);
+      const grid = document.getElementById('recGrid');
+      grid.innerHTML = recs.map(p => `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .3s"
+          onmouseover="this.style.transform='translateY(-6px)'"
+          onmouseout="this.style.transform='translateY(0)'"
+          onclick="window.location='product.html?id=${p.id}'">
+          <div style="overflow:hidden">
+            <img src="${p.img}" style="width:100%;height:220px;object-fit:cover;transition:.5s"
+              onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f15732ce?q=80&w=400&auto=format&fit=crop'">
+          </div>
+          <div style="padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="font-size:12px;font-weight:600">${p.name}</h3>
+              <span style="font-size:11px;color:#666">${fmtShort(p.price)}</span>
+            </div>
+            <button style="width:100%;background:white;color:black;border:none;border-radius:999px;padding:10px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:1px"
+              onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"
+              onclick="event.stopPropagation(); quickAddToCart('${p.name}', ${p.price}, '${p.category}')">
+              + Add to Cart
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function quickAddToCart(name, price, category) {
+      const cart = getCart();
+      const ex = cart.find(i => i.name === name);
+      if (ex) ex.qty++;
+      else cart.push({ name, price, qty: 1, category });
+      saveCart(cart);
+      renderCart();
+      showToast('✓ ' + name + ' added!');
+    }
+
+    // =====================
+    // CHECKOUT MODAL
+    // =====================
+    let selectedPayment = 'Transfer Bank';
+
+    function selectPay(btn) {
+      document.querySelectorAll('.pay-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedPayment = btn.dataset.pay;
+    }
+
+    function openCheckout() {
+      const cart = getCart();
+      if (cart.length === 0) return;
+
+      // Fill mini summary
+      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+      const shippingCost = total >= 500000 ? 0 : 25000;
+      const grand = total + shippingCost - discount;
+
+      document.getElementById('miniSummary').innerHTML = `
+        <div style="border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:10px;margin-bottom:10px">
+          ${cart.map(i => `
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:4px">
+              <span>${i.name} ×${i.qty}</span><span>${fmt(i.price * i.qty)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+          <span>Grand Total</span><span>${fmt(grand)}</span>
+        </div>
+        ${discount > 0 ? `<div style="font-size:11px;color:#4ade80;margin-top:4px">Promo discount: -${fmt(discount)}</div>` : ''}
+      `;
+
+      document.getElementById('checkoutModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleModalClick(e) {
+      if (e.target === document.getElementById('checkoutModal')) closeCheckout();
+    }
+
+    function submitOrder() {
+      const first = document.getElementById('firstName').value.trim();
+      const last = document.getElementById('lastName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const errEl = document.getElementById('formError');
+
+      if (!first || !phone || !address) {
+        errEl.textContent = '⚠ Lengkapi nama, nomor HP, dan alamat terlebih dahulu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const cart = getCart();
+      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+      const shippingCost = total >= 500000 ? 0 : 25000;
+      const grand = total + shippingCost - discount;
+      const orderNum = 'BRV-' + Date.now().toString().slice(-6);
+
+      // Success state
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      document.getElementById('successMsg').textContent = `Pesanan #${orderNum} telah diterima, ${first}!`;
+      document.getElementById('successSummary').innerHTML = `
+        <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07)">
+          <p style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px">Order Details</p>
+          ${cart.map(i => `
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:3px">
+              <span>${i.name} ×${i.qty}</span><span>${fmt(i.price * i.qty)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;color:#aaa">
+          <div><span style="color:#555">Name:</span> ${first} ${last}</div>
+          <div><span style="color:#555">Phone:</span> ${phone}</div>
+          <div><span style="color:#555">Address:</span> ${address}</div>
+          <div><span style="color:#555">Payment:</span> ${selectedPayment}</div>
+          <div style="margin-top:8px;font-size:14px;font-weight:700;color:white">Total: ${fmt(grand)}</div>
+        </div>
+      `;
+
+      // Clear cart
+      saveCart([]);
+      discount = 0;
+    }
+
+    function closeAndReset() {
+      closeCheckout();
+      // Reset modal for next time
+      setTimeout(() => {
+        document.getElementById('step1').classList.remove('hidden');
+        document.getElementById('step2').classList.add('hidden');
+        document.getElementById('firstName').value = '';
+        document.getElementById('lastName').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('address').value = '';
+        document.getElementById('promoInput').value = '';
+        document.getElementById('promoMsg').classList.add('hidden');
+      }, 400);
+      renderCart();
+    }
+
+    // =====================
+    // TOAST
+    // =====================
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:white;color:black;padding:12px 28px;border-radius:999px;font-size:13px;font-weight:700;z-index:9999;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; }, 2000);
+      setTimeout(() => t.remove(), 2350);
+    }
+
+    // =====================
+    // INIT
+    // =====================
+    renderCart();
+  </script>
+
+</body>
+</html>

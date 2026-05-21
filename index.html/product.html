@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product — BRUV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+    body { background: #050505; color: white; overflow-x: hidden; }
+    .overlay-card { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.07); }
+    .gradient-text { background: linear-gradient(to right, #fff, #555); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-primary { background: white; color: black; padding: 16px 36px; border-radius: 999px; font-weight: 700; font-size: 14px; letter-spacing: 1px; transition: all .3s; border: none; cursor: pointer; width: 100%; }
+    .btn-primary:hover { opacity: .9; transform: scale(1.02); }
+    .btn-outline { border: 1px solid rgba(255,255,255,0.2); color: white; padding: 16px 36px; border-radius: 999px; font-size: 14px; cursor: pointer; transition: all .3s; background: transparent; width: 100%; }
+    .btn-outline:hover { background: white; color: black; }
+    .size-btn { border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 10px 16px; font-size: 13px; cursor: pointer; transition: all .2s; background: transparent; color: #999; }
+    .size-btn.active, .size-btn:hover { background: white; color: black; border-color: white; }
+    .thumb { cursor: pointer; border: 2px solid transparent; border-radius: 12px; overflow: hidden; transition: .3s; }
+    .thumb.active { border-color: white; }
+    .product-card { transition: .4s ease; cursor: pointer; }
+    .product-card:hover { transform: translateY(-6px); }
+    .product-card img { transition: .5s ease; }
+    .product-card:hover img { transform: scale(1.05); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-black/60 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="index.html" class="bebas text-2xl tracking-[7px] text-white" style="text-decoration:none">BRUV</a>
+      <nav class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[3px] text-gray-400">
+        <a href="index.html" class="hover:text-white transition">Home</a>
+        <a href="collection.html" class="hover:text-white transition">Collection</a>
+        <a href="index.html#featured" class="hover:text-white transition">Featured</a>
+      </nav>
+      <a href="cart.html" class="border border-white/10 px-5 py-2 rounded-full text-sm hover:bg-white hover:text-black transition-all">
+        Cart (<span id="cartCount">0</span>)
+      </a>
+    </div>
+  </header>
+
+  <!-- BREADCRUMB -->
+  <div class="pt-28 pb-4 px-6 max-w-7xl mx-auto">
+    <div class="flex items-center gap-2 text-xs text-gray-600 uppercase tracking-[2px]">
+      <a href="index.html" class="hover:text-white transition">Home</a>
+      <span>/</span>
+      <a href="collection.html" class="hover:text-white transition">Collection</a>
+      <span>/</span>
+      <span class="text-gray-400" id="breadcrumbName">Product</span>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL -->
+  <section class="py-10 px-6">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-start">
+
+      <!-- LEFT: Images -->
+      <div class="fade-up">
+        <div class="overlay-card rounded-[30px] overflow-hidden mb-4">
+          <img id="mainImg" src="" class="w-full h-[600px] object-cover" onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f15732ce?q=80&w=900&auto=format&fit=crop'">
+        </div>
+        <div class="grid grid-cols-4 gap-3" id="thumbs"></div>
+      </div>
+
+      <!-- RIGHT: Info -->
+      <div class="fade-up pt-4">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span id="tagBadge" class="hidden text-xs font-bold uppercase tracking-[2px] bg-white text-black px-3 py-1 rounded-full"></span>
+          <span class="text-xs text-gray-600 uppercase tracking-[2px]" id="productCategory">Category</span>
+        </div>
+
+        <h1 class="bebas text-6xl md:text-7xl mb-2" id="productName">Loading...</h1>
+
+        <div class="flex items-center gap-4 mb-8">
+          <span class="text-3xl font-light" id="productPrice">—</span>
+          <div class="flex gap-1">
+            <span class="text-yellow-400 text-sm">★★★★★</span>
+            <span class="text-gray-600 text-xs mt-1">(128 reviews)</span>
+          </div>
+        </div>
+
+        <p class="text-gray-400 leading-relaxed text-sm mb-8" id="productDesc">—</p>
+
+        <!-- Size -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-xs uppercase tracking-[3px] text-gray-500">Size</p>
+            <button class="text-xs text-gray-600 hover:text-white transition underline">Size Guide</button>
+          </div>
+          <div class="flex gap-3 flex-wrap" id="sizeButtons">
+            <button class="size-btn active" onclick="selectSize(this)">XS</button>
+            <button class="size-btn" onclick="selectSize(this)">S</button>
+            <button class="size-btn" onclick="selectSize(this)">M</button>
+            <button class="size-btn" onclick="selectSize(this)">L</button>
+            <button class="size-btn" onclick="selectSize(this)">XL</button>
+            <button class="size-btn" onclick="selectSize(this)">XXL</button>
+          </div>
+        </div>
+
+        <!-- Qty -->
+        <div class="mb-8">
+          <p class="text-xs uppercase tracking-[3px] text-gray-500 mb-3">Quantity</p>
+          <div class="flex items-center gap-4">
+            <button onclick="changeQty(-1)" class="w-10 h-10 rounded-full border border-white/15 hover:bg-white hover:text-black transition text-lg">−</button>
+            <span id="qtyDisplay" class="text-xl font-semibold w-6 text-center">1</span>
+            <button onclick="changeQty(1)" class="w-10 h-10 rounded-full border border-white/15 hover:bg-white hover:text-black transition text-lg">+</button>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="flex flex-col gap-3 mb-10">
+          <button class="btn-primary" onclick="addToCartOnly()">
+            Add to Cart — <span id="totalPrice"></span>
+          </button>
+          <button class="btn-outline" onclick="buyNow()">Buy Now →</button>
+        </div>
+
+        <!-- Details -->
+        <div class="border-t border-white/5 pt-8 space-y-4">
+          <div class="flex justify-between py-3 border-b border-white/5 text-sm">
+            <span class="text-gray-500">Material</span>
+            <span>100% Premium Cotton</span>
+          </div>
+          <div class="flex justify-between py-3 border-b border-white/5 text-sm">
+            <span class="text-gray-500">Fit</span>
+            <span>Oversized / Relaxed</span>
+          </div>
+          <div class="flex justify-between py-3 border-b border-white/5 text-sm">
+            <span class="text-gray-500">Made In</span>
+            <span>Indonesia</span>
+          </div>
+          <div class="flex justify-between py-3 text-sm">
+            <span class="text-gray-500">Shipping</span>
+            <span>2–5 Business Days</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- YOU MAY ALSO LIKE -->
+  <section class="py-20 px-6 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <p class="uppercase tracking-[6px] text-gray-600 text-xs mb-3">More From Us</p>
+      <h2 class="bebas text-5xl mb-10">You May Also Like</h2>
+      <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6" id="relatedGrid"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-10 px-6 border-t border-white/5 bg-black">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-6 justify-between items-center">
+      <a href="index.html" class="bebas text-3xl tracking-[5px]" style="text-decoration:none;color:white">BRUV</a>
+      <p class="text-gray-600 text-xs">Modern Fashion Experience © 2026</p>
+    </div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: '90s Plaid Reversible Hoodie', price: 599000, category: 'Hoodie', tag: 'Bestseller',
+        img: '90s.png',
+        desc: 'Premium oversized hoodie dengan tampilan futuristic minimal luxury. Dibuat dari bahan cotton premium yang lembut dan breathable, cocok untuk semua kesempatan.' },
+      { id: 2, name: 'Hoodie Skull/Spider Y2K', price: 559000, category: 'Hoodie', tag: 'New',
+        img: 'assets/img/Y2K.png',
+        desc: 'Streetwear modern dengan perpaduan luxury dan aesthetic clean. Detail jahitan premium, material water-resistant, cocok untuk urban lifestyle kamu.' },
+      { id: 3, name: 'Divine Ornament Zip Hoodie', price: 599000, category: 'Hoodie', tag: 'Bestseller',
+        img: 'Divine.png',
+        desc: 'Basic Divine Ornament Zip Hoodie dengan nuansa modern clean luxury style. Bahan premium combed cotton 240gsm dengan zipper berkualitas tinggi.' },
+      { id: 4, name: 'Emergency Signal Hoodie', price: 599000, category: 'Hoodie', tag: 'New',
+        img: 'emergency.png',
+        desc: 'Bold statement hoodie dengan desain emergency signal yang unik. Dibuat dari bahan premium yang tahan lama dan nyaman untuk daily wear.' },
+      { id: 5, name: 'Chrome Liberty Hoodie', price: 899000, category: 'Hoodie', tag: '',
+        img: 'crome.png',
+        desc: 'Premium chrome finish hoodie dengan detail liberty emblem yang eksklusif. Limited piece yang memadukan street style dengan luxury fashion.' },
+      { id: 6, name: 'Orbit Relic Zip Hoodie', price: 999000, category: 'Hoodie', tag: 'Speciale',
+        img: 'soldout.png',
+        desc: 'Ultra-limited Orbit Relic edition. Desain futuristik dengan detail relic yang terinspirasi dari luar angkasa. Koleksi paling rare dari BRUV.' },
+    ];
+
+    let qty = 1;
+    let selectedSize = 'XS';
+    let currentProduct = null;
+
+    // Load product from URL param
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id')) || 1;
+    currentProduct = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+
+    document.getElementById('productName').textContent = currentProduct.name;
+    document.getElementById('productCategory').textContent = currentProduct.category;
+    document.getElementById('productDesc').textContent = currentProduct.desc;
+    document.getElementById('breadcrumbName').textContent = currentProduct.name;
+    document.getElementById('mainImg').src = currentProduct.img;
+
+    const badge = document.getElementById('tagBadge');
+    if (currentProduct.tag) { badge.textContent = currentProduct.tag; badge.classList.remove('hidden'); }
+
+    function fmt(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+    function fmtShort(n) { return 'Rp ' + (n/1000).toFixed(0) + 'K'; }
+
+    function updatePrice() {
+      document.getElementById('productPrice').textContent = fmtShort(currentProduct.price);
+      document.getElementById('totalPrice').textContent = fmtShort(currentProduct.price * qty);
+      document.getElementById('qtyDisplay').textContent = qty;
+    }
+    updatePrice();
+
+    // Thumbnails — use product image + fallback placeholders
+    const fallbacks = [
+    ];
+    const allImgs = [currentProduct.img, ...fallbacks];
+    const thumbsEl = document.getElementById('thumbs');
+    allImgs.forEach((src, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb' + (i === 0 ? ' active' : '');
+      d.innerHTML = `<img src="${src}" class="w-full h-20 object-cover" onerror="this.src='${fallbacks[0]}'">`;
+      d.onclick = () => {
+        document.getElementById('mainImg').src = src;
+        document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+        d.classList.add('active');
+      };
+      thumbsEl.appendChild(d);
+    });
+
+    function changeQty(delta) {
+      qty = Math.max(1, qty + delta);
+      updatePrice();
+    }
+
+    function selectSize(btn) {
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedSize = btn.textContent;
+    }
+
+    // Cart helpers
+    function getCart() { return JSON.parse(localStorage.getItem('bruv_cart') || '[]'); }
+    function saveCart(c) { localStorage.setItem('bruv_cart', JSON.stringify(c)); }
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = getCart().reduce((a, b) => a + b.qty, 0);
+    }
+
+    // Add to cart (stay on page)
+    function addToCartOnly() {
+      const cart = getCart();
+      const key = currentProduct.name + ' — Size ' + selectedSize;
+      const ex = cart.find(i => i.name === key);
+      if (ex) ex.qty += qty;
+      else cart.push({ name: key, price: currentProduct.price, qty, category: currentProduct.category });
+      saveCart(cart);
+      updateCartCount();
+
+      // Visual feedback
+      showToast('✓ Added to cart!');
+    }
+
+    // Buy Now → go straight to cart
+    function buyNow() {
+      const cart = getCart();
+      const key = currentProduct.name + ' — Size ' + selectedSize;
+      const ex = cart.find(i => i.name === key);
+      if (ex) ex.qty += qty;
+      else cart.push({ name: key, price: currentProduct.price, qty, category: currentProduct.category });
+      saveCart(cart);
+      window.location.href = 'cart.html';
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:white;color:black;padding:12px 28px;border-radius:999px;font-size:13px;font-weight:700;z-index:9999;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2200);
+      setTimeout(() => t.remove(), 2550);
+    }
+
+    updateCartCount();
+
+    // Related products
+    const related = PRODUCTS.filter(p => p.id !== id).slice(0, 4);
+    document.getElementById('relatedGrid').innerHTML = related.map(p => `
+      <div class="product-card overlay-card rounded-[20px] overflow-hidden" onclick="window.location='product.html?id=${p.id}'">
+        <div class="overflow-hidden">
+          <img src="${p.img}" class="w-full h-[260px] object-cover"
+            onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f15732ce?q=80&w=400&auto=format&fit=crop'">
+        </div>
+        <div class="p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="font-semibold text-sm">${p.name}</h3>
+            <span class="text-gray-400 text-xs">${fmtShort(p.price)}</span>
+          </div>
+          <button class="w-full bg-white text-black py-2 rounded-full font-semibold text-xs mt-1 hover:opacity-90 transition"
+            onclick="event.stopPropagation(); quickAdd('${p.name}', ${p.price}, '${p.category}')">
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    function quickAdd(name, price, category) {
+      const cart = getCart();
+      const ex = cart.find(i => i.name === name);
+      if (ex) ex.qty++; else cart.push({ name, price, qty: 1, category });
+      saveCart(cart); updateCartCount();
+      showToast('✓ ' + name + ' added!');
+    }
+  </script>
+</body>
+</html>

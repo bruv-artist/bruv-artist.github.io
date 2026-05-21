@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRUV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #ffffff;
+      --muted: #888;
+      --card-bg: rgba(255,255,255,0.04);
+    }
+    * { font-family: 'Inter', sans-serif; scroll-behavior: smooth; box-sizing: border-box; }
+    body { background: #050505; color: white; overflow-x: hidden; }
+
+    .hero {
+      background: linear-gradient(to bottom, rgba(0,0,0,.15), rgba(0,0,0,.85)),
+      url('assets/img/1.png');
+      background-size: cover;
+      background-position: center top;
+    }
+
+    .overlay-card {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .product-card { transition: .4s ease; cursor: pointer; }
+    .product-card:hover { transform: translateY(-8px); }
+    .product-card img { transition: .5s ease; }
+    .product-card:hover img { transform: scale(1.05); }
+
+    .gradient-text {
+      background: linear-gradient(to right, #fff, #555);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+
+    .btn-primary {
+      background: white; color: black; padding: 14px 32px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px;
+      transition: all .3s; border: none; cursor: pointer; display: inline-block; text-decoration: none;
+    }
+    .btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,255,255,0.15); }
+
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,0.2); color: white; padding: 14px 32px;
+      border-radius: 999px; font-size: 14px; letter-spacing: 1px; cursor: pointer;
+      transition: all .3s; background: transparent; text-decoration: none; display: inline-block;
+    }
+    .btn-outline:hover { background: white; color: black; }
+
+    .cart-badge {
+      background: white; color: black; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: -6px; right: -6px;
+    }
+
+    /* Marquee */
+    .marquee-track {
+      display: flex; gap: 80px; animation: marquee 20s linear infinite; width: max-content;
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Fade in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .8s ease forwards; }
+    .fade-up-2 { animation: fadeUp .8s ease .2s both; }
+    .fade-up-3 { animation: fadeUp .8s ease .4s both; }
+    .fade-up-4 { animation: fadeUp .8s ease .6s both; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-black/60 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="index.html" class="text-2xl font-black tracking-[7px] text-white no-underline" style="text-decoration:none">BRUV</a>
+
+      <nav class="hidden md:flex items-center gap-10 text-xs uppercase tracking-[3px] text-gray-400">
+        <a href="index.html" class="text-white">Home</a>
+        <a href="collection.html" class="hover:text-white transition">Collection</a>
+        <a href="index.html#featured" class="hover:text-white transition">Featured</a>
+        <a href="index.html#about" class="hover:text-white transition">About</a>
+      </nav>
+
+      <div class="flex items-center gap-5">
+        <a href="collection.html" class="hidden md:block text-xs uppercase tracking-[2px] text-gray-400 hover:text-white transition">Shop All</a>
+        <a href="cart.html" class="relative border border-white/10 px-5 py-2 rounded-full text-sm hover:bg-white hover:text-black transition-all duration-300" id="cartBtn">
+          Cart (<span id="cartCount">0</span>)
+        </a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- HERO -->
+  <section class="hero min-h-screen flex items-center relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10 w-full pt-24">
+      <div class="max-w-3xl">
+        <p class="fade-up uppercase tracking-[8px] text-white-400 text-xs mb-6">New Season Drop 2026</p>
+
+        <h2 class="fade-up-2 bebas text-8xl md:text-[77px] leading-none mb-6" style="line-height:.92">
+            MAKE YOURSELF<br>
+          <span class="gradient-text">PROUD</span>
+        </h2>
+
+        <p class="fade-up-3 text-gray-400 text-base leading-relaxed max-w-xl mb-10">
+          Pakaian streetwear yang dirancang untuk mereka yang berani tampil berbeda. Edisi terbatas, ekspresi tanpa batas. 
+        </p>
+
+        <div class="fade-up-4 flex gap-4 flex-wrap">
+          <a href="collection.html" class="btn-primary">Shop Collection</a>
+          <a href="collection.html#drop" class="btn-outline">Explore Drop</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+      <span class="text-xs tracking-[4px] uppercase"></span>
+      <div style="width:1px;height:40px;background:linear-gradient(to bottom, white, transparent)"></div>
+    </div>
+  </section>
+
+
+  <!-- MARQUEE STRIP -->
+  <section class="py-5 border-y border-white/5 bg-[#0a0a0a] overflow-hidden">
+    <div class="marquee-track text-xs uppercase tracking-[5px] text-gray-600">
+      <span>Premium Quality</span><span>·</span>
+      <span>Limited Edition</span><span>·</span>
+      <span>Shipping Across Indonesia</span><span>·</span>
+      <span>Luxury Streetwear</span><span>·</span>
+      <span>BRUV</span><span>·</span>
+      <span>2026 Collection</span><span>·</span>
+      <span>Premium Quality</span><span>·</span>
+      <span>·</span>
+      <span>Limited Edition</span><span>·</span>
+      <span>Shipping Across Indonesia</span><span>·</span>
+      <span>Luxury Streetwear</span><span>·</span>
+      <span>BRUV</span><span>·</span>
+      <span>2026 Collection</span><span>·</span>
+    </div>
+  </section>
+
+
+  <!-- FEATURE STRIP -->
+  <section class="bg-[#090909] border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-10 grid md:grid-cols-4 gap-8 text-center">
+      <div>
+        <div class="text-2xl mb-2">✦</div>
+        <h3 class="font-semibold mb-1">Premium Quality</h3>
+        <p class="text-gray-500 text-xs tracking-wide">High quality materials</p>
+      </div>
+      <div>
+        <div class="text-2xl mb-2">✦</div>
+        <h3 class="font-semibold mb-1">Shipping Across Indonesia</h3>
+        <p class="text-gray-500 text-xs tracking-wide">Fast global delivery</p>
+      </div>
+      <div>
+        <div class="text-2xl mb-2">✦</div>
+        <h3 class="font-semibold mb-1">Limited Collection</h3>
+        <p class="text-gray-500 text-xs tracking-wide">Exclusive streetwear drop</p>
+      </div>
+      <div>
+        <div class="text-2xl mb-2">✦</div>
+        <h3 class="font-semibold mb-1">Luxury Design</h3>
+        <p class="text-gray-500 text-xs tracking-wide">Modern clean aesthetic</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- COLLECTION -->
+  <section id="collection" class="py-28 px-6 bg-black">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-16">
+        <div>
+          <p class="uppercase tracking-[6px] text-gray-600 text-xs mb-3">Latest Drop</p>
+          <h2 class="bebas text-6xl">Featured Collection</h2>
+        </div>
+        <a href="collection.html" class="btn-outline text-sm py-3 px-6">View All</a>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+
+        <!-- CARD 1 -->
+        <div class="product-card overlay-card rounded-[28px] overflow-hidden" onclick="window.location='product.html?id=1'">
+          <div class="overflow-hidden">
+            <img src="90s.png"
+              class="w-full h-[480px] object-cover">
+          </div>
+          <div class="p-7">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl font-semibold">90s Plaid ReversibleHoodie</h3>
+              <span class="text-gray-399 text-sm">Rp 599K</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">Premium oversized hoodie dengan tampilan futuristic minimal luxury.</p>
+            <button class="w-full bg-white text-black py-3 rounded-full font-semibold text-sm hover:opacity-90 transition-all" onclick="event.stopPropagation(); addToCart('90s Plaid Reversible Hoodie', 599000)">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="product-card overlay-card rounded-[28px] overflow-hidden" onclick="window.location='product.html?id=2'">
+          <div class="overflow-hidden">
+            <img src="assets/img/Y2K.png"
+              class="w-full h-[480px] object-cover">
+          </div>
+          <div class="p-7">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl font-semibold">Hoodie Skull/Spider Y2K</h3>
+              <span class="text-gray-400 text-sm">IDR 559K</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">Streetwear modern dengan perpaduan luxury dan aesthetic clean.</p>
+            <button class="w-full bg-white text-black py-3 rounded-full font-semibold text-sm hover:opacity-90 transition-all" onclick="event.stopPropagation(); addToCart('Hoodie Skull/Spider Y2K', 599000)">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="product-card overlay-card rounded-[28px] overflow-hidden" onclick="window.location='product.html?id=3'">
+          <div class="overflow-hidden">
+            <img src="Divine.png"
+              class="w-full h-[480px] object-cover">
+          </div>
+          <div class="p-7">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl font-semibold">Divine OrnamentZip Hoodie</h3>
+              <span class="text-gray-400 text-sm">Rp 599K</span>
+            </div>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">Basic Divine Ornament Zip Hoodie dengan nuansa modern clean luxury style.</p>
+            <button class="w-full bg-white text-black py-3 rounded-full font-semibold text-sm hover:opacity-90 transition-all" onclick="event.stopPropagation(); addToCart('Divine Ornament Zip Hoodie', 599000)">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FEATURED BANNER -->
+  <section id="featured" class="px-6 pb-28">
+    <div class="max-w-7xl mx-auto overlay-card rounded-[40px] overflow-hidden grid md:grid-cols-2 items-center">
+      <div class="p-10 md:p-16">
+        <p class="uppercase tracking-[6px] text-gray-500 text-xs mb-5">Exclusive Collection</p>
+        <h2 class="bebas text-7xl md:text-8xl leading-none mb-8">COMING<br>SOON.</h2>
+        <p class="text-gray-400 leading-relaxed mb-8 max-w-lg text-sm">
+          The darkest drop yet. Crafted for the bold. Designed for the few who don't follow trends — they set them.
+        </p>
+        <a href="collection.html#blackedition" class="btn-primary">Discover Collection</a>
+      </div>
+      <img src="comingsoon (1).png"
+        class="w-full h-full min-h-[560px] object-cover">
+    </div>
+  </section>
+
+
+  <!-- ABOUT -->
+  <section id="about" class="py-28 px-6 border-t border-white/5 bg-[#070707]">
+    <div class="max-w-5xl mx-auto text-center">
+      <p class="uppercase tracking-[7px] text-gray-600 text-xs mb-6">Our Story</p>
+      <h2 class="bebas text-6xl md:text-8xl leading-tight mb-10">
+        Streetwear Meets<br>
+        <span class="gradient-text">Luxury.</span>
+      </h2>
+      <p class="text-gray-500 text-base leading-relaxed max-w-2xl mx-auto mb-10">
+        Brand BRUV lahir dari passion terhadap fashion yang melampaui batas antara streetwear dan luxury. Setiap piece dirancang dengan perhatian penuh pada detail, material premium, dan estetika yang timeless.
+      </p>
+      <a href="collection.html" class="btn-outline">Shop The World</a>
+    </div>
+  </section>
+
+
+  <!-- FOOTER -->
+  <footer class="py-14 px-6 border-t border-white/5 bg-black">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-10 items-start">
+      <div>
+        <h2 class="bebas text-4xl tracking-[5px] mb-3">BRUV</h2>
+        <p class="text-gray-600 text-sm">Modern Fashion Experience © 2026</p>
+      </div>
+      <div class="flex flex-col gap-3 text-sm text-gray-500">
+        <a href="collection.html" class="hover:text-white transition">Collection</a>
+        <a href="cart.html" class="hover:text-white transition">Cart</a>
+        <a href="index.html#about" class="hover:text-white transition">About</a>
+      </div>
+      <div class="flex gap-6 text-xs uppercase tracking-[3px] text-gray-500 md:justify-end">
+        <a href="https://www.instagram.com/ebullllllllll/" class="hover:text-white transition">Instagram</a>
+        <a href="https://www.tiktok.com/@ebullllllllll?is_from_webapp=1&sender_device=pc" class="hover:text-white transition">TikTok</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function getCart() {
+      return JSON.parse(localStorage.getItem('bruv_cart') || '[]');
+    }
+    function saveCart(cart) {
+      localStorage.setItem('bruv_cart', JSON.stringify(cart));
+    }
+    function updateCartCount() {
+      const cart = getCart();
+      const count = cart.reduce((a, b) => a + b.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+    function addToCart(name, price) {
+      const cart = getCart();
+      const existing = cart.find(i => i.name === name);
+      if (existing) existing.qty++;
+      else cart.push({ name, price, qty: 1 });
+      saveCart(cart);
+      updateCartCount();
+      showToast(name + ' added to cart!');
+    }
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:white;color:black;padding:12px 28px;border-radius:999px;font-size:13px;font-weight:700;z-index:9999;animation:fadeUp .3s ease';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+    updateCartCount();
+  </script>
+
+</body>
+</html>
